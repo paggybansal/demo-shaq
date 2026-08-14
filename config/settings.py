@@ -95,6 +95,7 @@ class DbSettings(_Base):
     password: str | None = None
     encrypt: bool = True
     trust_server_certificate: bool = True
+    trusted_connection: bool = False 
     host_name_in_certificate: str | None = None
     multi_subnet_failover: bool = False
     login_timeout_s: int = 30
@@ -106,6 +107,10 @@ class DbSettings(_Base):
     @property
     def integrated_auth(self) -> bool:
         return self.authentication == "ActiveDirectoryIntegrated"
+
+    @property
+    def integrated_auth(self) -> bool:
+        return self.trusted_connection or self.authentication == "ActiveDirectoryIntegrated"
 
     @property
     def configured(self) -> bool:
@@ -142,11 +147,13 @@ class DbSettings(_Base):
             f"APP={self.application_name}",
             "LongAsMax=yes",  # large XML/varchar(max) columns
         ]
-        if self.integrated_auth:
+        if self.trusted_connection:
+            parts.append("Trusted_Connection=yes")
+        elif self.authentication == "ActiveDirectoryIntegrated":
             parts.append("Authentication=ActiveDirectoryIntegrated")
         elif self.authentication != "SqlPassword":
-            parts += [f"Authentication={self.authentication}", f"UID={self.user}",
-                      f"PWD={self.password}"]
+            parts += [f"Authentication={self.authentication}",
+                      f"UID={self.user}", f"PWD={self.password}"]
         else:
             parts += [f"UID={self.user}", f"PWD={self.password}"]
 
@@ -164,9 +171,10 @@ class DbSettings(_Base):
         )
 
     def redacted(self) -> str:
+        auth = "Trusted_Connection" if self.trusted_connection else self.authentication
         return (
             f"{self.driver} :: {self.host},{self.port}/{self.database} "
-            f"auth={self.authentication} user={self.user} "
+            f"auth={auth} user={self.user or '<integrated>'} "
             f"Encrypt={'yes' if self.encrypt else 'no'} "
             f"TrustServerCertificate={'yes' if self.trust_server_certificate else 'no'}"
         )
