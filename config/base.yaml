@@ -81,6 +81,7 @@ db:
   database: null
   # SqlPassword | ActiveDirectoryPassword | ActiveDirectoryIntegrated | ActiveDirectoryServicePrincipal
   authentication: SqlPassword
+  trusted_connection: false
   user: null
   password: null                    # ALWAYS via CAQH_QA__DB__PASSWORD - never committed
   # --- Driver 18 TLS. Defaults below are explicit on purpose: driver 18
