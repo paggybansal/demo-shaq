@@ -1,0 +1,11 @@
+aws:
+  region: us-east-1
+env_name: dev
+
+# TODO(P2): populate once the test environment is provisioned.
+s3:
+  bucket: null
+  bookmark_key: null
+db:
+  host: null
+  database: null

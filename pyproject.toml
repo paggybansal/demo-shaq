@@ -1,0 +1,85 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "caqh-spayer-test-automation"
+version = "0.1.0"
+description = "Test automation for the CAQH <-> symplr Payer credentialing integration"
+requires-python = ">=3.10"
+
+dependencies = [
+  "pytest==8.3.4",
+  "pytest-xdist==3.6.1",
+  "pytest-cov==6.0.0",
+  "allure-pytest==2.13.5",
+  "boto3==1.35.76",
+  "botocore==1.35.76",
+  "pydantic==2.10.3",
+  "PyYAML==6.0.2",
+  "sqlglot==25.34.0",
+  "lxml==5.3.0",
+  "python-dateutil==2.9.0.post0",
+  "pytz==2024.2",
+]
+
+[project.optional-dependencies]
+# L2 - AWS mocking
+mock = ["moto[dynamodb,sqs,s3,ssm,secretsmanager]==5.0.22"]
+# L3 - real SQL Server
+db = ["SQLAlchemy==2.0.36", "pyodbc==5.2.0"]
+# L3 - local SQL Server for dev
+local-db = ["testcontainers[mssql]==4.9.0"]
+# XML structural diffing (P1)
+xml = ["xmldiff==2.7.0"]
+dev = ["ruff==0.8.4", "mypy==1.13.0", "types-PyYAML", "types-pytz"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+  "-ra",
+  "--strict-markers",
+  "--strict-config",
+  "--tb=short",
+  "--import-mode=importlib",
+]
+markers = [
+  "layer(name): L0|L1|L2|L3|L4|L5",
+  "outcome(id): terminal outcome id from the 31-outcome matrix",
+  "rule(id): business rule id, BR-01..BR-19",
+  "defect(id): DEF-xxx / LOG-xx from the defect register",
+  "asis: documents current (defective) behaviour; delete when the defect is fixed",
+  "requires_ba_decision(q): blocked on an open question (Q1..Q24)",
+  "requires_sut: needs the provider_verification_ETL wheel installed",
+  "requires_aws: needs live AWS credentials",
+  "requires_db: needs a symplr Payer connection",
+  "slow: runtime > 60s",
+]
+filterwarnings = ["error::DeprecationWarning:caqh_qa.*"]
+log_cli_level = "INFO"
+
+# ----------------------------------------------------------------------------
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RET", "ARG", "PL"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG001", "PLR0915"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+warn_unused_ignores = true
+disallow_untyped_defs = true
+ignore_missing_imports = true

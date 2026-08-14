@@ -1,0 +1,5 @@
+env_name: ci
+aws:
+  auth_mode: env        # GitHub OIDC / Jenkins role - SSO is not available headless
+  profile: null
+  freeze_credentials: false

@@ -1,0 +1,115 @@
+# Shared defaults. Env files override; CAQH_QA__<SECTION>__<KEY> env vars override both.
+
+aws:
+  # sso  -> local dev; requires `aws sso login --profile <profile>`
+  # env  -> AWS_ACCESS_KEY_ID / _SECRET_ACCESS_KEY / _SESSION_TOKEN (CI via OIDC)
+  # role -> assume role_arn from the ambient credential chain
+  auth_mode: sso
+  region: us-east-1
+  profile: usmg-int                 # override per env / via CAQH_QA__AWS__PROFILE
+  role_arn: null                    # only for auth_mode: role
+  role_session_name: caqh-qa
+  # Fail fast if the SSO token expires mid-run. Set above the longest suite.
+  min_token_ttl_minutes: 60
+  # Resolve credentials once and export to xdist workers (avoids per-worker SSO churn)
+  freeze_credentials: false
+
+sut:
+  # LOG-08: pin to the deployed artefact. Bump only with an explicit drift review.
+  package: provider_verification
+  wheel_name: provider_verification_ETL
+  pinned_version: "0.0.6"
+  # Modules the harness contracts against
+  required_modules:
+    - provider_verification.utils.constants
+    - provider_verification.utils.bookmark
+    - provider_verification.utils.common
+    - provider_verification.utils.db_utils
+    - provider_verification.utils.helper
+    - provider_verification.service.practitioner
+    - provider_verification.audit.status_service
+  # SQL constants the guardrails inspect
+  sql_constants:
+    - provider_type_query
+    - get_practitioner_count_query
+    - get_practitioner_PR_id_query
+    - get_practitioner_query
+    - add_practitioner_query
+    - retry_status_address_query
+    - add_practitioner_validation_query
+
+glue:
+  status_job: usmg-int-provider-credentialing-caqh-getpractitioner-status
+  retry_job: usmg-int-provider-credentialing-caqh-rty-addpractitioner
+  poll_interval_s: 15
+  timeout_s: 1800
+
+dynamodb:
+  retry_table: usmg-int-provider-credentialing-caqh-retry-events
+  fallout_table: null          # TODO: confirm exact name
+  document_retry_table: null   # TODO: confirm (document lane)
+  caqh_sim_table: caqh-qa-sim-scenarios
+
+sqs:
+  data_loader_queue: null            # real queue (L5)
+  audit_service_queue: null          # real queue (L5)
+  data_loader_shadow: caqh-qa-dataloader-shadow   # L4, no consumer
+  audit_shadow: caqh-qa-audit-shadow              # L4, no consumer
+  drain_settle_s: 20
+
+s3:
+  bucket: null
+  bookmark_key: null
+  provider_types_key: null
+
+ssm:
+  prefix: /usmg/{env}/provider/credentialing/caqh
+  params:
+    status_api_url: get-practitioner-status-api-url
+    info_api_url: get-practitioner-info-api-url
+    document_list_api_url: get-document-list-api-url
+    document_by_number_api_url: get-document-by-number-api-url
+    organization_id: organization-id
+
+db:
+  driver: "ODBC Driver 18 for SQL Server"
+  # Driver 17 is accepted as a fallback by `make doctor` if 18 is absent.
+  driver_fallbacks:
+    - "ODBC Driver 17 for SQL Server"
+  host: null
+  port: 1433
+  database: null
+  # SqlPassword | ActiveDirectoryPassword | ActiveDirectoryIntegrated | ActiveDirectoryServicePrincipal
+  authentication: SqlPassword
+  user: null
+  password: null                    # ALWAYS via CAQH_QA__DB__PASSWORD - never committed
+  # --- Driver 18 TLS. Defaults below are explicit on purpose: driver 18
+  #     changed Encrypt's default from 'no' to 'yes' vs driver 17.
+  encrypt: true
+  trust_server_certificate: true    # set false once the internal CA is trusted
+  host_name_in_certificate: null    # use when the cert SAN != host (AG listener)
+  multi_subnet_failover: false      # true for Availability Group listeners
+  login_timeout_s: 30
+  query_timeout_s: 120
+  application_name: caqh-qa-harness # shows in sys.dm_exec_sessions - traceable
+  pool_size: 5
+  echo_sql: false
+
+cloudwatch:
+  glue_log_group: /aws-glue/jobs/output
+  glue_error_log_group: /aws-glue/jobs/error
+  lambda_log_group: null
+
+test_data:
+  # Reserved namespace. Cleanup, isolation and ownership all reduce to these.
+  last_name_prefix: "ZZQA_"
+  npi_prefix: "9999"
+  caqh_id_prefix: "9999"
+  address_marker: "ZZQA TEST"
+  timezone: America/Chicago
+
+paths:
+  captured_sql: resources/sql/captured
+  defect_register: resources/defect_register.yaml
+  xml_fixtures: resources/xml
+  reports: reports

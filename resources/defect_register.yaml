@@ -1,0 +1,136 @@
+# Single source of truth for known defects.
+#   status: open | fixed | wont_fix | pending_decision
+# expect_defect(id) reads this to decide the xfail marker. Flipping a status
+# to `fixed` converts the corresponding test into a hard requirement.
+
+meta:
+  baseline_version: "1.0"
+  sut_version: "0.0.6"
+
+defects:
+
+  # ---------------------------------------------------------------- P0
+  DEF-001:
+    severity: P0
+    status: open
+    title: "Retry events with event_type=GET_PRACTITIONER_STATUS have no consumer"
+    outcomes: [5, 6, 8, 10, 12, 16, 22]
+    layers: [L2, L4]
+    blocked_by: Q1
+
+  DEF-002:
+    severity: P0
+    status: open
+    title: "Bookmark written at job END -> records changed during the run are lost"
+    layers: [L1, L4]
+
+  DEF-003:
+    severity: P0
+    status: open
+    title: "No retry cap / backoff / attempt counter / TTL in the Glue retry lane"
+    outcomes: [23]
+    layers: [L2, L4]
+
+  DEF-004:
+    severity: P0
+    status: open
+    title: "add_practitioner_query applies AddressTypeName='Service' AFTER ROW_NUMBER ranking"
+    outcomes: [3]
+    layers: [L0, L3]
+
+  DEF-005:
+    severity: P0
+    status: open
+    title: "entityAssignments joined on ParentRecID with no parent-type discriminator"
+    layers: [L0, L3]
+    blocked_by: Q6
+
+  DEF-006:
+    severity: P0
+    status: pending_decision
+    title: "Name mismatch raises a fallout AND publishes to the queue"
+    outcomes: [14]
+    layers: [L1, L2]
+    blocked_by: Q9
+
+  DEF-007:
+    severity: P0
+    status: open
+    title: "Lambda references receive_count/xml_message in except -> UnboundLocalError"
+    outcomes: [29, 30, 31]
+    layers: [L2]
+
+  DEF-008:
+    severity: P0
+    status: open
+    title: "get_practitioner_PR_id_query has no DISTINCT; count uses count(*)"
+    layers: [L0, L3]
+
+  DEF-009:
+    severity: P0
+    status: open
+    title: "Detail query lacks ChangedOn filter -> non-deterministic credentialing_type"
+    layers: [L0, L3, L4]
+
+  DEF-010:
+    severity: P0
+    status: open
+    title: "retry_status_address_query leaks non-Service addresses to CAQH"
+    outcomes: [28]
+    layers: [L0, L3]
+
+  DEF-011:
+    severity: P0
+    status: open
+    title: "<extension> built without a namespace but read with one"
+    layers: [L1, L4]
+
+  DEF-012:
+    severity: P0
+    status: open
+    title: "provider_type_df fetched but never used (67% of job runtime)"
+    layers: [L0, L4]
+    blocked_by: Q10
+
+  # ---------------------------------------------------------------- P1
+  DEF-013: {severity: P1, status: open, title: "fallout_rerun_condition keyed on exact (status_code, response) tuple", outcomes: [11, 12], layers: [L2]}
+  DEF-014: {severity: P1, status: open, title: "Exception_Description handling: TypeError on None / KeyError on missing Provider", layers: [L1, L2]}
+  DEF-015: {severity: P1, status: open, title: "_call_add_practitioner_api assumes dict before isinstance guard", layers: [L2]}
+  DEF-016: {severity: P1, status: open, title: "Two divergent validators; check-order difference orphans outcome 22", outcomes: [22], layers: [L1]}
+  DEF-017: {severity: P1, status: open, title: "Glue 2 has no duplicate-CAQH-ID gate", layers: [L2, L4]}
+  DEF-018: {severity: P1, status: open, title: "awaiting_status mismatch bypasses the fallout table entirely", outcomes: [27], layers: [L2]}
+  DEF-019: {severity: P1, status: open, title: "CAQH-R-0009 flagged tech=N ops=N -> invisible to both dashboards", outcomes: [31], layers: [L2, L5]}
+  DEF-020: {severity: P1, status: open, title: "practitioner_type overwritten to None before the fallout that reports it", layers: [L2]}
+  DEF-021: {severity: P1, status: open, title: "Blank IDNumber + real CAQH ID -> false duplicate fallout", outcomes: [2], layers: [L1, L3]}
+  DEF-022: {severity: P1, status: open, title: "Glue 2 collects the entire retry table to the driver", layers: [L4]}
+  DEF-023: {severity: P1, status: open, title: "Retry table access pattern: hot partition (query) or unbounded scan", layers: [L4], blocked_by: Q4}
+  DEF-024: {severity: P1, status: open, title: "All exceptions attributed to GET_PRACTITIONER_STATUS", outcomes: [16], layers: [L2]}
+  DEF-025: {severity: P1, status: open, title: "Unguarded strptime on provider_status_date", layers: [L2]}
+  DEF-026: {severity: P1, status: open, title: "Misleading 'couldn't find CAQH ID' message for any HTTP 400", outcomes: [4], layers: [L2]}
+  DEF-027: {severity: P1, status: open, title: "Blank spayer name auto-passes the identity check", layers: [L1]}
+  DEF-028: {severity: P1, status: open, title: "XML parsed/serialised ~10-12x per record", layers: [L1]}
+  DEF-029: {severity: P1, status: open, title: "TEST_CAQH_PROVIDER_ID hardcoded when env=='pvs'", layers: [L0, L2]}
+  DEF-030: {severity: P1, status: open, title: "spark.createDataFrame infers schema per chunk", layers: [L4]}
+  DEF-031: {severity: P1, status: open, title: "Glue 2 quotes integer PractitionerIDs in the IN clause", layers: [L0]}
+  DEF-032: {severity: P1, status: open, title: "gender_id has no unknown/other handling", layers: [L1, L3]}
+  DEF-033: {severity: P1, status: open, title: "Double retry-row update on rerun", layers: [L2]}
+  DEF-034: {severity: P1, status: pending_decision, title: "No 120-day attestation currency gate", layers: [L2], blocked_by: Q14}
+
+  # ---------------------------------------------------------------- P2
+  DEF-036: {severity: P2, status: open, title: "provider_type_query uses Archived='N' only; others use ='N' OR IS NULL", layers: [L0]}
+  DEF-037: {severity: P2, status: open, title: "Dead joins st (StatusTypeID) and ss (StatusSets)", layers: [L0]}
+  DEF-038: {severity: P2, status: open, title: "SQL built by f-string interpolation", layers: [L0]}
+  DEF-041: {severity: P2, status: open, title: "Date format inconsistency incl. 2-digit year to CAQH", layers: [L1]}
+  DEF-043: {severity: P2, status: open, title: "Bookmark advanced on zero-row runs", layers: [L1, L4]}
+  DEF-044: {severity: P2, status: open, title: "Empty chunk DataFrame -> silent continue, no audit", layers: [L4]}
+  DEF-045: {severity: P2, status: open, title: "Serial toLocalIterator; Spark used as a JDBC client", layers: [L4]}
+
+  # ---------------------------------------------------------- Log findings
+  LOG-01: {severity: P0, status: open, title: "Provider name/NPI/DOB and full CAQH profile XML logged in plaintext", layers: [L0]}
+  LOG-03: {severity: P0, status: open, title: "pandas.read_sql over raw DBAPI2 + private PySpark DataFrame constructor", layers: [L0, L4]}
+  LOG-04: {severity: P1, status: open, title: "npi/first_name/last_name not CAST to varchar -> per-chunk dtype inference", layers: [L0, L3]}
+  LOG-05: {severity: P1, status: open, title: "Blank last_recred_dt/next_recrd_dt sent to CAQH roster API", layers: [L1], blocked_by: Q22}
+  LOG-06: {severity: P1, status: open, title: "JobUID is a hardcoded literal, not the Glue run id", layers: [L0, L4]}
+  LOG-08: {severity: P1, status: open, title: "Source-to-artefact parity with wheel 0.0.6 unconfirmed", layers: [L0], blocked_by: Q19}
+  LOG-09: {severity: P2, status: open, title: "Generic query log messages; executing query unidentifiable", layers: [L4]}
+  LOG-10: {severity: P2, status: open, title: "[COMPLETE] logged before resource cleanup", layers: [L4]}
